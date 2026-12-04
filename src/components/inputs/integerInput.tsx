@@ -1,65 +1,106 @@
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { roundToPrecision } from "@/lib/math";
-import { cn } from "@/lib/utils";
-import { Minus, Plus } from "lucide-react";
-import type { ChangeEvent } from "react";
-import { Button } from "../ui/button";
+import { cn, getNestedProperty, setNestedProperty } from "@/lib/utils";
+import type { Settings } from "@/stores/settingsStore";
+import { defaultSettings, useSettingsStore } from "@/stores/settingsStore";
+import { RotateCcw } from "lucide-react";
+import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { Input } from "../ui/input";
 
-// Unused but maybe I might need it in the future?
 const IntegerInput = ({
   label,
-  value,
-  setValue,
+  settingPath,
+  selector,
+  hideReset,
+  description,
   min,
   max,
   step = 1,
   className,
+  ...props
 }: {
   label: string;
-  value: number;
-  setValue: (value: number) => void;
+  settingPath?: keyof Settings | (string & {});
+  selector?: (settings: Settings) => number;
+  hideReset?: boolean;
+  description?: ReactNode;
   min?: number;
   max?: number;
   step?: number;
   className?: string;
-}) => {
-  const increment = () => {
-    if (max !== undefined && value < max) {
-      setValue(roundToPrecision(value + step, 2));
-    }
-  };
+} & ComponentProps<typeof Input>) => {
+  // Use selector if provided, otherwise use settingPath
+  const rawValue = selector
+    ? // eslint-disable-next-line
+      useSettingsStore(selector)
+    : // eslint-disable-next-line
+      useSettingsStore((state) => getNestedProperty(state, settingPath!));
+  const value = selector ? rawValue : Number(rawValue ?? 0);
 
-  const decrement = () => {
-    if (min !== undefined && value > min) {
-      setValue(roundToPrecision(value - step, 2));
-    }
-  };
+  const setSettings = useSettingsStore.use.setSettings();
+
+  // Only calculate default value and show reset if settingPath is provided
+  const showReset = settingPath && !hideReset;
+  const defaultValue = showReset
+    ? getNestedProperty(defaultSettings, settingPath)
+    : undefined;
+  const currentValueForReset = showReset
+    ? getNestedProperty(useSettingsStore.getState(), settingPath)
+    : undefined;
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!settingPath) return;
     let newValue = Number(e.target.value);
     if (!isNaN(newValue)) {
-      if (min && newValue < min) {
+      if (min !== undefined && newValue < min) {
         newValue = min;
-      } else if (max && newValue > max) {
+      } else if (max !== undefined && newValue > max) {
         newValue = max;
       }
-      setValue(roundToPrecision(newValue, 2));
+      setSettings((draft) => {
+        setNestedProperty(draft, settingPath, roundToPrecision(newValue, 2));
+      });
+    }
+  };
+
+  const handleReset = () => {
+    if (settingPath && defaultValue !== undefined) {
+      setSettings((draft) => {
+        setNestedProperty(draft, settingPath, defaultValue);
+      });
     }
   };
 
   return (
     <>
       <div className={cn("grid grid-cols-2 items-center", className)}>
-        <div className="text-muted-foreground text-sm font-semibold">
+        <div className="text-muted-foreground pr-2 text-sm font-semibold">
           {label}
+          {showReset &&
+            defaultValue !== undefined &&
+            currentValueForReset !== undefined &&
+            defaultValue !== currentValueForReset && (
+              <>
+                {" "}
+                <Tooltip delayDuration={0}>
+                  <TooltipTrigger onClick={handleReset}>
+                    <RotateCcw className="text-primary inline size-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>Revert to Default</TooltipContent>
+                </Tooltip>
+              </>
+            )}
         </div>
 
         <div className="flex gap-4">
-          <Button size={"icon"} onClick={decrement} className="w- shrink-0">
-            <Minus />
-          </Button>
           <Input
-            type="number"
+            {...props}
+            type="tel"
+            pattern="[0-9]*"
             value={value}
             onChange={handleChange}
             min={min}
@@ -67,11 +108,11 @@ const IntegerInput = ({
             step={step}
             className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
-          <Button size={"icon"} onClick={increment} className="shrink-0">
-            <Plus />
-          </Button>
         </div>
       </div>
+      {description && (
+        <p className="text-muted-foreground/75 mt-1 text-sm">{description}</p>
+      )}
     </>
   );
 };

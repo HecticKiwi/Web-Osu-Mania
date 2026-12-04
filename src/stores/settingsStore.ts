@@ -189,6 +189,7 @@ export type Settings = {
   errorBarScale: number;
   preferMetadataInOriginalLanguage: boolean;
   unpauseDelay: number;
+  fpsLimit: number | null;
   breakMinDuration: number;
   hideBeatmapSetCovers: boolean;
   retryOnFail: boolean;
@@ -328,6 +329,7 @@ export const defaultSettings: Settings = {
   errorBarScale: 1,
   preferMetadataInOriginalLanguage: false,
   unpauseDelay: 1500,
+  fpsLimit: null,
   breakMinDuration: 5000,
   hideBeatmapSetCovers: false,
   retryOnFail: false,

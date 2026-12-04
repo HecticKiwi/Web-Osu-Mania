@@ -352,6 +352,8 @@ export class Game {
     });
     this.appInitialized = true;
 
+    this.app.ticker.maxFPS = this.settings.fpsLimit ?? 0;
+
     // The game can be disposed while init is pending (e.g. the component
     // unmounted). Stop here instead of building on a destroyed app.
     if (this.disposed) {
@@ -404,7 +406,7 @@ export class Game {
   }
 
   private update(time: Ticker) {
-    this.fps?.update(time.FPS);
+    this.fps?.update(time.elapsedMS);
     this.systems.input.updateGamepadInputs();
 
     if (this.systems.input.pauseTapped && !this.finished) {

@@ -77,7 +77,7 @@ const SwitchInput = ({
             )}
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
           {tooltip ? (
             <div className="group w-fit">
               <Tooltip open>

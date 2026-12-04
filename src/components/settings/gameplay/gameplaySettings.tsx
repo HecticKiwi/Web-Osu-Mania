@@ -1,3 +1,4 @@
+import IntegerInput from "@/components/inputs/integerInput";
 import SliderInput from "@/components/inputs/sliderInput";
 import SwitchInput from "@/components/inputs/switchInput";
 import { MAX_TIME_RANGE } from "@/osuMania/constants";
@@ -9,6 +10,7 @@ import UnpauseDelayWarning from "./unpauseDelayWarning";
 
 const GameplaySettings = ({ title, searchQuery }: SettingsSectionProps) => {
   const setSettings = useSettingsStore.use.setSettings();
+  const fpsLimit = useSettingsStore((state) => state.fpsLimit);
 
   return (
     <FilterableList
@@ -162,6 +164,43 @@ const GameplaySettings = ({ title, searchQuery }: SettingsSectionProps) => {
               <UnpauseDelayWarning />
             </>
           ),
+        },
+        {
+          label: "FPS Limit",
+          render: ({ label }) => {
+            return (
+              <SwitchInput
+                label={label}
+                selector={(state) => state.fpsLimit !== null}
+                description={
+                  fpsLimit !== null
+                    ? "Actual FPS may be slightly lower depending on your display's refresh rate and frame timing."
+                    : null
+                }
+                onCheckedChange={(checked) =>
+                  setSettings((draft) => {
+                    if (checked) {
+                      draft.fpsLimit = 60;
+                    } else {
+                      draft.fpsLimit = null;
+                    }
+                  })
+                }
+                extraInput={
+                  fpsLimit !== null ? (
+                    <IntegerInput
+                      label=""
+                      hideReset
+                      settingPath="fpsLimit"
+                      min={0}
+                      max={999}
+                      step={1}
+                    />
+                  ) : null
+                }
+              />
+            );
+          },
         },
         {
           label: "Retry on Fail",

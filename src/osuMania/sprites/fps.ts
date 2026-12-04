@@ -1,7 +1,7 @@
 import { BitmapText, Container, Graphics } from "pixi.js";
 import type { Game } from "../game";
 
-const MAX_FRAMES = 30;
+const WINDOW_SIZE_MS = 1000;
 
 export class Fps {
   public game: Game;
@@ -11,6 +11,7 @@ export class Fps {
 
   private frameTimes: number[] = [];
   private frameTimeSum = 0;
+  private lastDisplayedFps = -1;
 
   constructor(game: Game) {
     this.game = game;
@@ -22,7 +23,7 @@ export class Fps {
     background.alpha = 0.5;
 
     this.text = new BitmapText({
-      text: "FPS:",
+      text: "FPS: --",
       style: {
         fill: 0xdddddd,
         fontFamily: "RobotoMono",
@@ -40,17 +41,26 @@ export class Fps {
     this.view.interactiveChildren = false;
   }
 
-  public update(fps: number) {
-    this.frameTimes.push(fps);
-    this.frameTimeSum += fps;
+  public update(elapsedMs: number) {
+    if (elapsedMs <= 0) return;
 
-    if (this.frameTimes.length > MAX_FRAMES) {
+    this.frameTimes.push(elapsedMs);
+    this.frameTimeSum += elapsedMs;
+
+    while (this.frameTimeSum > WINDOW_SIZE_MS && this.frameTimes.length > 1) {
       const removedFrame = this.frameTimes.shift()!;
       this.frameTimeSum -= removedFrame;
     }
 
-    const averageFps = this.frameTimeSum / this.frameTimes.length;
+    if (this.frameTimeSum <= 0) return;
 
-    this.text.text = `FPS: ${Math.round(averageFps)}`;
+    const averageFps = Math.round(
+      (this.frameTimes.length * 1000) / this.frameTimeSum,
+    );
+
+    if (averageFps !== this.lastDisplayedFps) {
+      this.lastDisplayedFps = averageFps;
+      this.text.text = `FPS: ${averageFps}`;
+    }
   }
 }
