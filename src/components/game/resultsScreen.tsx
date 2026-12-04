@@ -145,7 +145,7 @@ const ResultsScreen = ({
         />
 
         {/* Footer actions */}
-        <div className="mx-auto mt-8 flex max-w-(--breakpoint-xl) flex-col justify-center p-8 pt-0">
+        <div className="bg-background sticky bottom-0 mx-auto max-w-(--breakpoint-xl) border-t p-4">
           <div className="flex flex-wrap items-center justify-between gap-8">
             <div className="flex gap-4">
               <Button
