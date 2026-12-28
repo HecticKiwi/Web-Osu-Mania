@@ -109,7 +109,7 @@ export abstract class Hold {
         error: endTimeDelta,
         judgement,
       });
-      this.game.systems.score.hit(judgement, earlyOrLate, true);
+      this.game.systems.score.hit(judgement, earlyOrLate, true, !this.broken);
       this.game.timelineData.push({
         time: timeElapsed,
         error: endTimeDelta,

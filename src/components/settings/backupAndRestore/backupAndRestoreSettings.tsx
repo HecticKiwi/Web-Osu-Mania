@@ -13,6 +13,7 @@ const exportOptionIds = [
   "highScoresAndReplays",
   "collections",
   "storedBeatmapSets",
+  "stats",
 ] as const;
 export type ExportOptionId = (typeof exportOptionIds)[number];
 
@@ -21,6 +22,7 @@ const exportOptions: { id: ExportOptionId; label: string }[] = [
   { id: "highScoresAndReplays", label: "Highscores & Replays" },
   { id: "collections", label: "Collections" },
   { id: "storedBeatmapSets", label: "Stored Beatmaps" },
+  { id: "stats", label: "Stats" },
 ] as const;
 
 const BackupAndRestoreSettings = ({

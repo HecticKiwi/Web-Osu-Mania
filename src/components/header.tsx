@@ -26,6 +26,9 @@ const Header = () => {
             <NavLink to="/" viewTransition={{ types: ["fade"] }}>
               Play
             </NavLink>
+            <NavLink to="/stats" viewTransition={{ types: ["fade"] }}>
+              Stats
+            </NavLink>
             <NavLink to="/faq" viewTransition={{ types: ["fade"] }}>
               FAQ
             </NavLink>

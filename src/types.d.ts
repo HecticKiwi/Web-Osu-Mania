@@ -7,10 +7,7 @@ import type { ReplayData } from "./osuMania/systems/replayRecorder";
 
 export type GameState = "WAIT" | "PLAY" | "PAUSE" | "UNPAUSE" | "FAIL";
 
-export type Results = {
-  score: number;
-  accuracy: number;
-  maxCombo: number;
+export type JudgementCounts = {
   320: number;
   300: number;
   200: number;
@@ -19,12 +16,19 @@ export type Results = {
   0: number;
 };
 
+export type Results = JudgementCounts & {
+  score: number;
+  accuracy: number;
+  maxCombo: number;
+};
+
 export type PlayResults = Results & {
   failed?: boolean;
   viewingReplay?: boolean;
   replayData?: ReplayData;
   hitErrors: HitError[];
   timelineData: TimelineDataPoint[];
+  highScorePosition: number | null;
 };
 
 export type Column = (Tap | Hold)[];

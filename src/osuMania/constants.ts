@@ -1,4 +1,5 @@
 import type { ColumnColor } from "@/stores/settingsStore";
+import type { ModCounts } from "@/stores/statsStore";
 import type { Judgement } from "@/types";
 
 export const BASE_API_URL = import.meta.env.VITE_BASE_API_URL ?? "";
@@ -413,3 +414,29 @@ export const diamondColumnRatio = 0.85;
 export const laneWidths = [
   56, 56, 56, 56, 50, 47, 42, 40, 38, 35, 31, 30, 29, 27, 24, 22, 21, 20,
 ] as const;
+
+export const modDisplayData: {
+  [key in keyof ModCounts]: { label: string; color: string };
+} = {
+  noMod: { label: "No Mod", color: "hsl(0, 0%, 58%)" },
+  autoplay: { label: "Autoplay", color: "hsl(206, 80%, 56%)" },
+  easy: { label: "Easy", color: "hsl(132, 80%, 52%)" },
+  playbackRate: { label: "Song Speed", color: "hsl(224, 80%, 56%)" },
+  hardRock: { label: "Hard Rock", color: "hsl(0, 80%, 50%)" },
+  mirror: { label: "Mirror", color: "hsl(258, 80%, 60%)" },
+  random: { label: "Random", color: "hsl(288, 80%, 56%)" },
+  constantSpeed: { label: "Constant Speed", color: "hsl(190, 80%, 48%)" },
+  holdOff: { label: "Hold Off", color: "hsl(328, 80%, 56%)" },
+  noFail: { label: "No Fail", color: "hsl(172, 80%, 44%)" },
+  suddenDeath: { label: "Sudden Death", color: "hsl(18, 80%, 50%)" },
+  perfect: { label: "Perfect", color: "hsl(46, 80%, 54%)" },
+  perfectSs: { label: "Perfect (SS)", color: "hsl(54, 80%, 42%)" },
+  accuracyChallenge: {
+    label: "Accuracy Challenge",
+    color: "hsl(34, 80%, 54%)",
+  },
+  hpOverride: { label: "HP Drain Override", color: "hsl(348, 80%, 52%)" },
+  odOverride: { label: "Accuracy Override", color: "hsl(96, 80%, 46%)" },
+  cover: { label: "Fade In/Out", color: "hsl(240, 80%, 42%)" },
+  percy: { label: "Percy", color: "hsl(274, 80%, 40%)" },
+};

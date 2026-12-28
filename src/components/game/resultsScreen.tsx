@@ -5,18 +5,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { BeatmapData } from "@/lib/beatmapParser";
-import { idb } from "@/lib/idb";
 import { downloadReplay } from "@/lib/replay";
 import { downloadResults, getReplayFilename } from "@/lib/results";
-import { getModStrings } from "@/lib/utils";
-import type { PlayResults, Results as ResultsData } from "@/types";
+import type { PlayResults } from "@/types";
 import { Camera, MoveLeft, Play, Repeat, Save } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useGameStore } from "../../stores/gameStore";
-import {
-  MAX_SCORES_PER_BEATMAP,
-  useHighScoresStore,
-} from "../../stores/highScoresStore";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { Button } from "../ui/button";
 import Results from "./results";
@@ -31,96 +25,9 @@ const ResultsScreen = ({
   retry: () => void;
 }) => {
   const closeGame = useGameStore.use.closeGame();
-  const beatmapSet = useGameStore.use.beatmapSet();
-  const beatmapId = useGameStore.use.beatmapId();
   const setReplayData = useGameStore.use.setReplayData();
-  const uploadedBeatmapSet = useGameStore.use.uploadedBeatmapSet();
   const mods = useSettingsStore.use.mods();
-  const setHighScores = useHighScoresStore.use.setHighScores();
-  const [highScorePosition, setHighScorePosition] = useState<number | null>(
-    null,
-  );
   const hiddenRef = useRef<HTMLDivElement>(null);
-
-  // Check for new high score
-  useEffect(() => {
-    if (
-      !beatmapId ||
-      !beatmapSet ||
-      !!uploadedBeatmapSet ||
-      mods.autoplay ||
-      playResults.failed ||
-      playResults.viewingReplay
-    ) {
-      return;
-    }
-
-    const checkNewHighScore = async () => {
-      if (!playResults.replayData) {
-        return;
-      }
-
-      const highScores = useHighScoresStore.getState().highScores;
-      const beatmapSetId = beatmapSet.id;
-      const currentScores = highScores[beatmapSetId]?.[beatmapId] ?? [];
-
-      let position = 0;
-      while (
-        position < currentScores.length &&
-        playResults.score <= currentScores[position].results.score
-      ) {
-        position++;
-      }
-
-      if (position < MAX_SCORES_PER_BEATMAP && !highScorePosition) {
-        const replayId = `${beatmapId} ${crypto.randomUUID()}`;
-
-        await idb.saveReplay(playResults.replayData, replayId);
-
-        const results: ResultsData = {
-          "0": playResults["0"],
-          "50": playResults["50"],
-          "100": playResults["100"],
-          "200": playResults["200"],
-          "300": playResults["300"],
-          "320": playResults["320"],
-          score: playResults["score"],
-          accuracy: playResults["accuracy"],
-          maxCombo: playResults["maxCombo"],
-        };
-
-        setHighScores((draft) => {
-          draft[beatmapSetId] ??= {};
-          draft[beatmapSetId][beatmapId] ??= [];
-
-          draft[beatmapSetId][beatmapId].splice(position, 0, {
-            timestamp: playResults.replayData!.timestamp!,
-            mods: getModStrings(mods),
-            results,
-            replayId,
-          });
-
-          if (draft[beatmapSetId][beatmapId].length > MAX_SCORES_PER_BEATMAP) {
-            const replayIdToDelete =
-              draft[beatmapSetId][beatmapId].pop()!.replayId;
-            idb.deleteReplay(replayIdToDelete);
-          }
-        });
-
-        setHighScorePosition(position + 1);
-      }
-    };
-
-    checkNewHighScore();
-  }, [
-    beatmapId,
-    beatmapSet,
-    uploadedBeatmapSet,
-    playResults,
-    setHighScores,
-    mods,
-    highScorePosition,
-  ]);
 
   return (
     <>
@@ -132,7 +39,7 @@ const ResultsScreen = ({
             <Results
               beatmapData={beatmapData}
               playResults={playResults}
-              highScorePosition={highScorePosition}
+              highScorePosition={playResults.highScorePosition}
             />
           </div>
         </div>
@@ -140,7 +47,7 @@ const ResultsScreen = ({
         <Results
           beatmapData={beatmapData}
           playResults={playResults}
-          highScorePosition={highScorePosition}
+          highScorePosition={playResults.highScorePosition}
           responsive
         />
 

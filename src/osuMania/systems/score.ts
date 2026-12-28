@@ -47,6 +47,9 @@ export class ScoreSystem {
   public accuracy = 1;
   public multiplier: number;
 
+  public tapCount = 0;
+  public holdCount = 0;
+
   constructor(game: Game, totalHitObjects: number) {
     this.game = game;
     this.totalHitObjects = totalHitObjects;
@@ -57,6 +60,7 @@ export class ScoreSystem {
     judgement: Judgement,
     earlyOrLate?: "early" | "late",
     isForHold?: boolean,
+    isCountable?: boolean,
   ) {
     // Ignore if health is at 0
     if (
@@ -144,6 +148,14 @@ export class ScoreSystem {
 
     if (this.game.accuracyText) {
       this.game.accuracyText.text = `${(this.accuracy * 100).toFixed(2)}%`;
+    }
+
+    if (isCountable) {
+      if (isForHold) {
+        this.holdCount++;
+      } else {
+        this.tapCount++;
+      }
     }
   }
 

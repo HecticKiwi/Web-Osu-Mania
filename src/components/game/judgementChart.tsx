@@ -1,17 +1,21 @@
 import { JUDGEMENTS, JUDGEMENT_COLORS } from "@/osuMania/constants";
-import type { PlayResults } from "@/types";
+import type { JudgementCounts } from "@/types";
 import { useMemo } from "react";
 
-export function JudgementChart({ playResults }: { playResults: PlayResults }) {
+export function JudgementChart({
+  judgementCounts,
+}: {
+  judgementCounts: JudgementCounts;
+}) {
   const total = useMemo(
-    () => JUDGEMENTS.reduce((sum, j) => sum + playResults[j], 0 as number),
-    [playResults],
+    () => JUDGEMENTS.reduce((sum, j) => sum + judgementCounts[j], 0 as number),
+    [judgementCounts],
   );
 
   return (
     <div className="flex flex-col gap-2.5">
       {JUDGEMENTS.map((judgement) => {
-        const count = playResults[judgement];
+        const count = judgementCounts[judgement];
 
         const percentage = total > 0 ? (count / total) * 100 : 0;
 

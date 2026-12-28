@@ -39,7 +39,7 @@ const Results = ({
 
   const errors = playResults.hitErrors.map((timingError) => timingError.error);
   const averageError = mean(errors);
-  const unstableRate = stdev(errors) * 10; // https://osu.ppy.sh/wiki/en/Gameplay/Unstable_rate
+  const unstableRate = stdev(errors) * 10 || 0; // https://osu.ppy.sh/wiki/en/Gameplay/Unstable_rate
 
   const pp =
     beatmap && mods.playbackRate === 1
@@ -221,7 +221,7 @@ const Results = ({
               Breakdown
             </h2>
 
-            <JudgementChart playResults={playResults} />
+            <JudgementChart judgementCounts={playResults} />
           </div>
         </div>
 
