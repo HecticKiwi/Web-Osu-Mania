@@ -3,6 +3,7 @@ import type { SampleSet, SoundDictionary } from "@/lib/beatmapParser";
 import { idb } from "@/lib/idb";
 import { hitsoundSampleSets, hitsoundSamples } from "@/lib/skinParser";
 import { createObjectURLWithExtension } from "@/lib/utils";
+import type { HowlOptions } from "howler";
 import { Howl } from "howler";
 import { BASE_ASSETS_URL } from "../constants";
 import type { Game } from "../game";
@@ -27,7 +28,12 @@ export class AudioSystem {
     });
   }
 
-  public async loadHitsounds() {
+  public async loadSounds() {
+    await this.loadHitsounds();
+    await this.loadPauseLoop();
+  }
+
+  private async loadHitsounds() {
     const tasks: Promise<void>[] = [];
 
     const soundPairs = hitsoundSampleSets.flatMap((sampleSet) =>
@@ -63,28 +69,62 @@ export class AudioSystem {
     await Promise.all(tasks);
   }
 
-  private load(name: string, src: string) {
-    this.sounds[name] = {
-      howl: new Howl({
-        src: [src],
-        preload: true,
-        onloaderror: (_, e) => {
-          // console.warn(e, src);
-        },
-      }),
-    };
+  private async loadPauseLoop() {
+    const key = "pauseLoop";
+
+    const sound = this.game.settings.skin.sounds[key];
+    let url: string | null = null;
+    if (sound === CUSTOM_SOUND_OPTION) {
+      const customSound = await idb.getCustomSound(key);
+      if (!customSound) {
+        throw new Error(`Custom pause loop sound could not be loaded.`);
+      }
+
+      url = createObjectURLWithExtension(customSound.file as File);
+      this.customHitsoundUrls.push(url);
+    } else if (sound) {
+      url = `${BASE_ASSETS_URL}/skin/sounds/pause-loop/${sound}`;
+    }
+
+    if (url !== null) {
+      this.load(key, url, {
+        loop: true,
+      });
+    }
   }
 
-  public play(filename: string, volume?: number) {
+  private load(name: string, src: string, options?: Partial<HowlOptions>) {
+    const howl = new Howl({
+      src: [src],
+      preload: true,
+      onloaderror: (_, e) => {
+        // console.warn(e, src);
+      },
+      ...options,
+    });
+
+    this.sounds[name] = {
+      howl,
+    };
+
+    return howl;
+  }
+
+  public play(
+    name: string,
+    volume?: number,
+    beforePlay?: (howl: Howl) => void,
+  ) {
     if (this.game.settings.performanceMode) {
       return;
     }
 
-    const sound = this.sounds[filename];
-
+    const sound = this.sounds[name];
     if (!sound) {
       return;
     }
+
+    beforePlay?.(sound.howl);
 
     if (volume !== undefined) {
       sound.howl.volume(volume);
@@ -136,5 +176,14 @@ export class AudioSystem {
         return;
       }
     }
+  }
+
+  public stop(name: string) {
+    const sound = this.sounds[name];
+    if (!sound) {
+      return;
+    }
+
+    sound.howl.stop();
   }
 }
