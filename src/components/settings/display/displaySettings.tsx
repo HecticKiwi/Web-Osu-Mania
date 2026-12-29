@@ -470,6 +470,47 @@ const DisplaySettings = ({ title, searchQuery }: SettingsSectionProps) => {
           ),
         },
         {
+          label: "Error Bar BG Opacity",
+          render: ({ label }) => (
+            <SliderInput
+              label={label}
+              settingPath="ui.errorBarBackgroundOpacity"
+              tooltip={(errorBarBackgroundOpacity) =>
+                `${Math.round(errorBarBackgroundOpacity * 100)}%`
+              }
+              onValueChange={([errorBarBackgroundOpacity]) =>
+                setSettings((draft) => {
+                  draft.ui.errorBarBackgroundOpacity =
+                    errorBarBackgroundOpacity;
+                })
+              }
+              min={0}
+              max={1}
+              step={0.01}
+            />
+          ),
+        },
+        {
+          label: "Error Bar Vertical Position",
+          render: ({ label }) => (
+            <SliderInput
+              label={label}
+              settingPath="ui.errorBarYPosition"
+              tooltip={(errorBarYPosition) =>
+                `${Math.round(errorBarYPosition * 100)}%`
+              }
+              onValueChange={([errorBarYPosition]) =>
+                setSettings((draft) => {
+                  draft.ui.errorBarYPosition = errorBarYPosition;
+                })
+              }
+              min={0}
+              max={1}
+              step={0.01}
+            />
+          ),
+        },
+        {
           label: "Error Bar Scale",
           render: ({ label }) => (
             <SliderInput

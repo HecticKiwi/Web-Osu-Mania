@@ -383,7 +383,7 @@ export class Game {
       return;
     }
 
-    await this.systems.audio.loadHitsounds();
+    await this.systems.audio.loadSounds();
 
     if (this.disposed) {
       return;
@@ -491,7 +491,7 @@ export class Game {
       this.videoEl?.paused &&
       this.timeElapsed > this.delay
     ) {
-      this.videoEl.currentTime = this.song.seek();
+      this.videoEl.currentTime = this.song.seek() - this.delay / 1000;
       this.videoEl.play();
     }
 
@@ -548,10 +548,17 @@ export class Game {
   public pause() {
     this.videoEl?.pause();
     this.song.pause();
+    this.systems.audio.play("pauseLoop", undefined, (howl: Howl) => {
+      const sfxVolume = this.settings.sfxVolume;
+      howl.once("play", () => howl.fade(0, sfxVolume, 500));
+    });
+
     this.state = "PAUSE";
   }
 
   public resume() {
+    this.systems.audio.stop("pauseLoop");
+
     if (this.song.seek() === 0) {
       this.state = "WAIT";
     } else {
@@ -575,11 +582,6 @@ export class Game {
       this.pauseCountdown = this.settings.unpauseDelay;
       this.state = "UNPAUSE";
     } else {
-      if (this.videoEl) {
-        this.videoEl.currentTime = this.song.seek();
-        this.videoEl.play();
-      }
-
       this.song.play();
       this.state = "PLAY";
     }
