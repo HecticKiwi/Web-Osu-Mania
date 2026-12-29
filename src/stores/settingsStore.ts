@@ -261,6 +261,8 @@ export type Settings = {
     kpsCounter: StageSidePosition | null;
     progressDisplay: ProgressDisplay | null;
     stageHudYPosition: number;
+    errorBarYPosition: number;
+    errorBarBackgroundOpacity: number;
   };
   skin: {
     colors: {
@@ -609,6 +611,8 @@ export const defaultSettings: Settings = {
     kpsCounter: "right",
     progressDisplay: "bar",
     stageHudYPosition: 0.66,
+    errorBarYPosition: 0,
+    errorBarBackgroundOpacity: 0.75,
   },
   skin: {
     colors: {

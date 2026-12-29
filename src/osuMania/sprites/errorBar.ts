@@ -45,7 +45,7 @@ export class ErrorBar {
     this.background = new Graphics()
       .rect(0, 0, this.width, this.height)
       .fill(0x000000);
-    this.background.alpha = 0.75;
+    this.background.alpha = this.game.settings.ui.errorBarBackgroundOpacity;
 
     this.foreground = new Graphics();
 
@@ -95,7 +95,18 @@ export class ErrorBar {
     );
 
     this.view.x = this.game.app.screen.width / 2;
-    this.view.y = this.game.app.screen.height;
+
+    if (this.game.settings.upscroll) {
+      this.view.y =
+        this.view.height +
+        (this.game.app.screen.height - this.view.height) *
+          this.game.settings.ui.errorBarYPosition;
+    } else {
+      this.view.y =
+        this.view.height +
+        (this.game.app.screen.height - this.view.height) *
+          (1 - this.game.settings.ui.errorBarYPosition);
+    }
   }
 
   private drawJudgementSections() {
