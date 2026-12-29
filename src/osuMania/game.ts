@@ -243,12 +243,16 @@ export class Game {
         const { beatmapSet, beatmapId } = useGameStore.getState();
         const beatmap = beatmapSet!.beatmaps.find((b) => b.id === beatmapId)!;
 
+        const playTime =
+          (Math.min(this.timeElapsed, this.endTime) - this.startTime) /
+          this.mods.playbackRate;
+
         useStatsStore
           .getState()
           .updateStats(beatmapSet!, beatmap, playResults, {
             tapCount: this.systems.score.tapCount,
             holdCount: this.systems.score.holdCount,
-            playTime: Math.min(this.timeElapsed, this.endTime) - this.startTime,
+            playTime,
           });
       }
 
