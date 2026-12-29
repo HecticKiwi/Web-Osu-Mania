@@ -41,6 +41,8 @@ const useGameStoreBase = create<GameState>()(
     scrollPosition: null,
 
     startGame: (beatmapId: number) => {
+      Howler.stop();
+
       set((state) => {
         state.beatmapId = beatmapId;
 

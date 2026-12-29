@@ -6,7 +6,12 @@ import FilterableList from "../filterableList";
 import CustomSoundSelect from "./customSoundSelect";
 import SkinUpload from "./skinUpload";
 
-const applauseOptions: { id: string | null; label: string }[] = [
+type SoundOption = {
+  id: string | null;
+  label: string;
+};
+
+const applauseOptions: SoundOption[] = [
   {
     id: NULL_OPTION,
     label: "None",
@@ -17,7 +22,7 @@ const applauseOptions: { id: string | null; label: string }[] = [
   },
 ];
 
-const failOptions: { id: string | null; label: string }[] = [
+const failOptions: SoundOption[] = [
   {
     id: NULL_OPTION,
     label: "None",
@@ -28,7 +33,18 @@ const failOptions: { id: string | null; label: string }[] = [
   },
 ];
 
-const hitsoundOptions: { id: string | null; label: string }[] = [
+const pauseLoopOptions: SoundOption[] = [
+  {
+    id: NULL_OPTION,
+    label: "None",
+  },
+  {
+    id: "hum-1.mp3",
+    label: "Hum",
+  },
+];
+
+const hitsoundOptions: SoundOption[] = [
   {
     id: NULL_OPTION,
     label: "None",
@@ -77,6 +93,18 @@ const SoundSettings = ({ searchQuery }: { searchQuery?: string }) => {
               soundGroup="fail"
               soundName="fail"
               options={failOptions}
+            />
+          ),
+        },
+        {
+          label: "Pause",
+          render: ({ label }) => (
+            <CustomSoundSelect
+              label={label}
+              settingPath="skin.sounds.pauseLoop"
+              soundGroup="pause-loop"
+              soundName="pauseLoop"
+              options={pauseLoopOptions}
             />
           ),
         },

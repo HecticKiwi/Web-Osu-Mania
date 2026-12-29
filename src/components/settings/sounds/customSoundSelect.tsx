@@ -20,7 +20,7 @@ const CustomSoundSelect = ({
 }: {
   label: string;
   settingPath: keyof Settings | (string & {});
-  soundGroup: "applause" | "fail" | "hitsounds";
+  soundGroup: "applause" | "fail" | "pause-loop" | "hitsounds";
   soundName: keyof Settings["skin"]["sounds"];
   options: { id: string | null; label: string }[];
 }) => {

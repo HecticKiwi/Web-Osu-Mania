@@ -274,6 +274,7 @@ export type Settings = {
     sounds: {
       applause: string | null;
       fail: string | null;
+      pauseLoop: string | null;
       ["normal-normal"]: string | null;
       ["normal-whistle"]: string | null;
       ["normal-finish"]: string | null;
@@ -621,6 +622,7 @@ export const defaultSettings: Settings = {
     sounds: {
       applause: "applause-1.mp3",
       fail: "power-down-1.mp3",
+      pauseLoop: "hum-1.mp3",
       ["normal-normal"]: "clack-1.ogg",
       ["normal-whistle"]: null,
       ["normal-finish"]: null,

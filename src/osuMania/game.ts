@@ -361,7 +361,7 @@ export class Game {
       return;
     }
 
-    await this.systems.audio.loadHitsounds();
+    await this.systems.audio.loadSounds();
 
     if (this.disposed) {
       return;
@@ -526,10 +526,17 @@ export class Game {
   public pause() {
     this.videoEl?.pause();
     this.song.pause();
+    this.systems.audio.play("pauseLoop", undefined, (howl: Howl) => {
+      const sfxVolume = this.settings.sfxVolume;
+      howl.once("play", () => howl.fade(0, sfxVolume, 500));
+    });
+
     this.state = "PAUSE";
   }
 
   public resume() {
+    this.systems.audio.stop("pauseLoop");
+
     if (this.song.seek() === 0) {
       this.state = "WAIT";
     } else {
