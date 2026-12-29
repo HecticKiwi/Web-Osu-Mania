@@ -469,7 +469,7 @@ export class Game {
       this.videoEl?.paused &&
       this.timeElapsed > this.delay
     ) {
-      this.videoEl.currentTime = this.song.seek();
+      this.videoEl.currentTime = this.song.seek() - this.delay / 1000;
       this.videoEl.play();
     }
 
@@ -553,11 +553,6 @@ export class Game {
       this.pauseCountdown = this.settings.unpauseDelay;
       this.state = "UNPAUSE";
     } else {
-      if (this.videoEl) {
-        this.videoEl.currentTime = this.song.seek();
-        this.videoEl.play();
-      }
-
       this.song.play();
       this.state = "PLAY";
     }
