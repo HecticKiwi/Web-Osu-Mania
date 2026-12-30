@@ -1,5 +1,6 @@
 import type { BeatmapSet } from "@/lib/osuApi";
 import { env } from "cloudflare:workers";
+import { OsuApiError } from "./-osuApiError";
 
 type OAuthTokenData = {
   token_type: string;
@@ -38,8 +39,9 @@ export async function getAccessToken() {
     });
 
     if (!response.ok) {
-      throw new Error(
-        `getAccessToken() error: ${response.status} - ${response.statusText}`,
+      throw new OsuApiError(
+        response.status,
+        response.headers.get("Retry-After"),
       );
     }
 
@@ -96,4 +98,35 @@ export function trimBeatmapSet(beatmapSet: BeatmapSet): BeatmapSet {
 
 export function getRateLimitMessage(retryAfter?: number) {
   return `The site is being rate-limited by the osu! API, please try again ${retryAfter ? `after ${retryAfter} seconds` : "later"}.`;
+}
+
+export async function getOsuApiErrorResponse(error: OsuApiError) {
+  const statusErrorMessages: Record<number, string> = {
+    429: getRateLimitMessage(Number(error.retryAfter)),
+    500: "The osu! API ran into an error, try again later.",
+    503: "The osu! API is currently unavailable, try again later.",
+    504: "The request to the osu! API timed out.",
+  };
+
+  const message =
+    statusErrorMessages[error.status] ?? "An unknown error occurred.";
+
+  if (error.status === 429) {
+    // Block for 5 minutes as default
+    const expiration = Math.ceil(
+      Date.now() / 1000 + (Number(error.retryAfter) || 300),
+    );
+
+    console.log({ expiration });
+
+    await env.OSU_API.put("blocked_until", expiration.toString(), {
+      expiration,
+    });
+  }
+
+  return new Response(message, {
+    status: error.status,
+    statusText: message,
+    ...corsHeaders,
+  });
 }
