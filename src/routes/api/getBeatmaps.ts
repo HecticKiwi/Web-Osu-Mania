@@ -2,9 +2,11 @@ import { rateLimit } from "@/lib/api/ratelimit";
 import type { BeatmapSet } from "@/lib/osuApi";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
+import { OsuApiError } from "./-osuApiError";
 import {
   corsHeaders,
   getAccessToken,
+  getOsuApiErrorResponse,
   getRateLimitMessage,
   osuApiUrl,
   trimBeatmapSet,
@@ -89,72 +91,53 @@ export const Route = createFileRoute("/api/getBeatmaps")({
 
         const url = `${osuApiUrl}/api/v2/beatmapsets/search?${params.toString()}`;
 
-        const accessToken = await getAccessToken();
+        try {
+          const accessToken = await getAccessToken();
 
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "X-Proxy-Key": env.OSU_API_PROXY_KEY,
-          },
-        });
+          const response = await fetch(url, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "X-Proxy-Key": env.OSU_API_PROXY_KEY,
+            },
+          });
 
-        if (!response.ok) {
-          const retryAfter = response.headers.get("Retry-After");
-
-          const statusErrorMessages: Record<number, string> = {
-            429: getRateLimitMessage(Number(retryAfter)),
-            500: "The osu! API ran into an error, try again later.",
-            503: "The osu! API is currently unavailable, try again later.",
-            504: "The request to the osu! API timed out.",
-          };
-
-          const message =
-            statusErrorMessages[response.status] ??
-            "An unknown error occurred.";
-
-          if (response.status === 429) {
-            // Block for 5 minutes as default
-            const expiration = Math.ceil(
-              Date.now() / 1000 + (Number(retryAfter) || 300),
+          if (!response.ok) {
+            throw new OsuApiError(
+              response.status,
+              response.headers.get("Retry-After"),
             );
-
-            console.log({ expiration });
-
-            await env.OSU_API.put("blocked_until", expiration.toString(), {
-              expiration,
-            });
           }
 
-          return new Response(message, {
-            status: response.status,
-            statusText: message,
-            ...corsHeaders,
+          console.log({
+            "X-RateLimit-Remaining":
+              Number(response.headers.get("X-RateLimit-Remaining")) - 1140,
           });
+
+          const data: GetBeatmapsResponse = await response.json();
+
+          data.beatmapsets = data.beatmapsets.map((beatmapSet) =>
+            trimBeatmapSet(beatmapSet),
+          );
+
+          await BEATMAP_SETS.put(cacheKey, JSON.stringify(data), {
+            expirationTtl: 3600, // 1 hour
+          });
+
+          return Response.json(data, {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": "public, max-age=3600",
+              ...corsHeaders,
+            },
+          });
+        } catch (error: any) {
+          if (error instanceof OsuApiError) {
+            return getOsuApiErrorResponse(error);
+          }
+
+          throw error;
         }
-
-        console.log({
-          "X-RateLimit-Remaining":
-            Number(response.headers.get("X-RateLimit-Remaining")) - 1140,
-        });
-
-        const data: GetBeatmapsResponse = await response.json();
-
-        data.beatmapsets = data.beatmapsets.map((beatmapSet) =>
-          trimBeatmapSet(beatmapSet),
-        );
-
-        await BEATMAP_SETS.put(cacheKey, JSON.stringify(data), {
-          expirationTtl: 3600,
-        });
-
-        return Response.json(data, {
-          headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": "public, max-age=3600",
-            ...corsHeaders,
-          },
-        });
       },
     },
   },
