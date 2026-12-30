@@ -4,6 +4,7 @@ import { idb } from "@/lib/idb";
 import { useCollectionsStore } from "@/stores/collectionsStore";
 import { useHighScoresStore } from "@/stores/highScoresStore";
 import { useSettingsStore } from "@/stores/settingsStore";
+import { useStatsStore } from "@/stores/statsStore";
 import { useStoredBeatmapSetsStore } from "@/stores/storedBeatmapSetsStore";
 import {
   BlobReader,
@@ -48,6 +49,12 @@ export async function downloadBackup(
 
   if (selectedData.includes("highScoresAndReplays")) {
     await addIdbUserDataToZip(zipWriter, "highScores");
+
+    const getFilename = (key: string) => {
+      return `${key}.womr`;
+    };
+
+    await addIdbStoreToZip(zipWriter, "replayFiles", getFilename);
   }
 
   if (selectedData.includes("collections")) {
@@ -77,12 +84,8 @@ export async function downloadBackup(
     await addIdbStoreToZip(zipWriter, "beatmapFiles", getFilename, false);
   }
 
-  if (selectedData.includes("highScoresAndReplays")) {
-    const getFilename = (key: string) => {
-      return `${key}.womr`;
-    };
-
-    await addIdbStoreToZip(zipWriter, "replayFiles", getFilename);
+  if (selectedData.includes("stats")) {
+    await addIdbUserDataToZip(zipWriter, "stats");
   }
 
   await zipWriter.close();
@@ -140,6 +143,7 @@ export async function importBackup(zipBlob: File) {
 
   let hasSettings = false;
   let hasHighScores = false;
+  let hasStats = false;
   let collectionCount: number | null = null;
   let storedBeatmapCount: number | null = null;
 
@@ -199,6 +203,12 @@ export async function importBackup(zipBlob: File) {
         useStoredBeatmapSetsStore.persist.rehydrate();
         storedBeatmapCount =
           useStoredBeatmapSetsStore.getState().storedBeatmapSets.length;
+      } else if (filename === "stats.json") {
+        const db = await idb.db;
+        await db.put("userData", text, "stats");
+
+        useStatsStore.persist.rehydrate();
+        hasStats = true;
       }
 
       continue;
@@ -239,6 +249,7 @@ export async function importBackup(zipBlob: File) {
   if (
     hasSettings ||
     hasHighScores ||
+    hasStats ||
     collectionCount !== null ||
     storedBeatmapCount !== null
   ) {
@@ -268,6 +279,7 @@ export async function importBackup(zipBlob: File) {
               ),
             ]
           : []),
+        ...(hasStats ? [createElement("li", { key: "5" }, "Stats")] : []),
       ]),
       duration: 8000,
     });

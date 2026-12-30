@@ -167,7 +167,12 @@ export abstract class Tap {
     const earlyOrLate = delta > 0 ? "early" : "late";
 
     this.game.systems.score.hitErrors.push({ error: delta, judgement });
-    this.game.systems.score.hit(judgement, earlyOrLate, this.data.isHoldHead);
+    this.game.systems.score.hit(
+      judgement,
+      earlyOrLate,
+      this.data.isHoldHead,
+      !this.data.isHoldHead,
+    );
     this.game.timelineData.push({
       time: timeElapsed,
       error: delta,

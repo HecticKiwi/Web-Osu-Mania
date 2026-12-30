@@ -10,9 +10,12 @@ import type {
 } from "@/lib/beatmapParser";
 import { idb } from "@/lib/idb";
 import { decodeMods } from "@/lib/replay";
+import { addHighScore } from "@/lib/results";
 import { createObjectURLWithExtension, patchLaneColors } from "@/lib/utils";
+import { useGameStore } from "@/stores/gameStore";
 import type { ColumnColor, Settings } from "@/stores/settingsStore";
 import { useSettingsStore } from "@/stores/settingsStore";
+import { useStatsStore } from "@/stores/statsStore";
 import type { Column, GameState, PlayResults } from "@/types";
 import { gsap } from "gsap";
 import { PixiPlugin } from "gsap/PixiPlugin";
@@ -154,7 +157,7 @@ export class Game {
   public currentTimingPoint: TimingPoint;
   private nextTimingPoint: TimingPoint;
 
-  private setResults: (failed?: boolean) => void;
+  private setResults: (failed?: boolean) => Promise<void>;
   private setIsPaused: Dispatch<SetStateAction<boolean>>;
   private retry: () => void;
 
@@ -208,7 +211,7 @@ export class Game {
     this.laneArrowDirections =
       laneArrowDirections[this.difficulty.keyCount - 1];
 
-    this.setResults = (failed?: boolean) => {
+    this.setResults = async (failed?: boolean) => {
       if (this.systems.replayRecorder) {
         this.systems.replayRecorder.replayData.timestamp = Date.now();
       }
@@ -216,7 +219,7 @@ export class Game {
       // The data points should already be in order, but just in case
       this.timelineData.sort((a, b) => a.time - b.time);
 
-      setResults({
+      const playResults: PlayResults = {
         320: this.systems.score[320],
         300: this.systems.score[300],
         200: this.systems.score[200],
@@ -232,7 +235,30 @@ export class Game {
           this.systems.replayPlayer?.replayData)!,
         hitErrors: this.systems.score.hitErrors,
         timelineData: this.timelineData,
-      });
+        highScorePosition: null,
+      };
+
+      const isViewingReplay = !!this.systems.replayPlayer;
+      if (!isViewingReplay) {
+        const { beatmapSet, beatmapId } = useGameStore.getState();
+        const beatmap = beatmapSet!.beatmaps.find((b) => b.id === beatmapId)!;
+
+        const playTime =
+          (Math.min(this.timeElapsed, this.endTime) - this.startTime) /
+          this.mods.playbackRate;
+
+        useStatsStore
+          .getState()
+          .updateStats(beatmapSet!, beatmap, playResults, {
+            tapCount: this.systems.score.tapCount,
+            holdCount: this.systems.score.holdCount,
+            playTime,
+          });
+      }
+
+      await addHighScore(playResults);
+
+      setResults(playResults);
     };
 
     this.setIsPaused = setIsPaused;

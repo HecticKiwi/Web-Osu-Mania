@@ -10,6 +10,7 @@ import GameplaySettings from "./gameplay/gameplaySettings";
 import GeneralSettings from "./general/generalSettings";
 import ReplaySettings from "./replay/replaySettings";
 import ResetSettingsButton from "./resetSettingsButton";
+import ResetStatsButton from "./resetStatsButton";
 import SettingsNavigation from "./settingsNavigation";
 import SkinSettings from "./skin/skinSettings";
 import SoundSettings from "./sounds/soundSettings";
@@ -113,6 +114,12 @@ const SettingsTab = () => {
                 <ClearHighScoresButton className="w-full">
                   {label}
                 </ClearHighScoresButton>
+              ),
+            },
+            {
+              label: "Reset Stats",
+              render: ({ label }) => (
+                <ResetStatsButton className="w-full">{label}</ResetStatsButton>
               ),
             },
             {

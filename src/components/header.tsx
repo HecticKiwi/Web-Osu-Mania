@@ -11,12 +11,12 @@ const Header = () => {
 
   return (
     <header className="bg-card/80 outline-border sticky top-0 z-20 outline backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-475 items-center justify-between px-2 sm:px-4 lg:px-8">
-        <div className="flex items-center gap-8">
-          <Link to={"/"}>
+      <div className="mx-auto flex h-16 max-w-475 items-center justify-between gap-4 px-2 sm:px-4 lg:px-8">
+        <div className="flex items-center gap-4 min-[470px]:gap-8">
+          <Link to={"/"} className="hidden min-[380px]:block">
             <div className="flex items-center gap-2">
               <ManiaIcon difficultyRating={6} className="shrink-0" />
-              <span className="hidden text-xl font-semibold min-[470px]:flex">
+              <span className="hidden text-xl font-semibold min-[500px]:flex">
                 Web osu!mania
               </span>
             </div>
@@ -25,6 +25,9 @@ const Header = () => {
           <div className="flex items-center gap-4">
             <NavLink to="/" viewTransition={{ types: ["fade"] }}>
               Play
+            </NavLink>
+            <NavLink to="/stats" viewTransition={{ types: ["fade"] }}>
+              Stats
             </NavLink>
             <NavLink to="/faq" viewTransition={{ types: ["fade"] }}>
               FAQ

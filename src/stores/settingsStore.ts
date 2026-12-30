@@ -218,6 +218,7 @@ export type Settings = {
    * When adding mods, don't forget to
    * 1. Add the mod strings to getModStrings()
    * 2. Make necessary changes to replay.ts and utils.ts so the mod is stored in replays properly
+   * 3. Ensure it's tracked in mod counts in updateStats()
    */
   mods: {
     autoplay: boolean;

@@ -1,4 +1,5 @@
 import type { ColumnColor } from "@/stores/settingsStore";
+import type { ModCounts } from "@/stores/statsStore";
 import type { Judgement } from "@/types";
 
 export const BASE_API_URL = import.meta.env.VITE_BASE_API_URL ?? "";
@@ -413,3 +414,32 @@ export const diamondColumnRatio = 0.85;
 export const laneWidths = [
   56, 56, 56, 56, 50, 47, 42, 40, 38, 35, 31, 30, 29, 27, 24, 22, 21, 20,
 ] as const;
+
+export const modDisplayData: {
+  [key in keyof ModCounts]: { label: string; color: string };
+} = {
+  noMod: { label: "No Mod", color: "hsl(0, 0%, 58%)" },
+  easy: { label: "Easy", color: "hsl(132, 80%, 52%)" },
+  noFail: { label: "No Fail", color: "hsl(172, 80%, 44%)" },
+  halfTime: { label: "Half Time", color: "hsl(198, 80%, 52%)" },
+  doubleTime: { label: "Double Time", color: "hsl(304, 80%, 54%)" },
+  constantSpeed: { label: "Constant Speed", color: "hsl(185, 80%, 46%)" },
+  hardRock: { label: "Hard Rock", color: "hsl(0, 80%, 50%)" },
+  suddenDeath: { label: "Sudden Death", color: "hsl(18, 80%, 50%)" },
+  perfect: { label: "Perfect", color: "hsl(46, 80%, 54%)" },
+  perfectSs: { label: "Perfect (SS)", color: "hsl(54, 80%, 42%)" },
+  accuracyChallenge: {
+    label: "Acc Challenge",
+    color: "hsl(34, 80%, 54%)",
+  },
+  autoplay: { label: "Autoplay", color: "hsl(208, 80%, 56%)" },
+  random: { label: "Random", color: "hsl(286, 80%, 56%)" },
+  mirror: { label: "Mirror", color: "hsl(258, 80%, 60%)" },
+  holdOff: { label: "Hold Off", color: "hsl(328, 80%, 56%)" },
+  customRate: { label: "Custom Rate", color: "hsl(220, 80%, 56%)" },
+  odOverride: { label: "Acc Override", color: "hsl(96, 80%, 46%)" },
+  hpOverride: { label: "HP Override", color: "hsl(348, 80%, 52%)" },
+  fadeIn: { label: "Fade In", color: "hsl(236, 80%, 54%)" },
+  fadeOut: { label: "Fade Out", color: "hsl(248, 80%, 44%)" },
+  percy: { label: "Percy", color: "hsl(272, 80%, 40%)" },
+};

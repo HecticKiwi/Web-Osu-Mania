@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShellRouteImport } from './routes/[_]shell'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as ApiDownloadBeatmapRouteImport } from './routes/api/downloadBeatmap'
 import { Route as ApiGetBeatmapRouteImport } from './routes/api/getBeatmap'
@@ -30,6 +31,11 @@ const ShellRoute = ShellRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UpdatesRoute = UpdatesRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/_shell': typeof ShellRoute
   '/faq': typeof FaqRoute
+  '/stats': typeof StatsRoute
   '/updates': typeof UpdatesRoute
   '/api/downloadBeatmap': typeof ApiDownloadBeatmapRoute
   '/api/getBeatmap': typeof ApiGetBeatmapRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/_shell': typeof ShellRoute
   '/faq': typeof FaqRoute
+  '/stats': typeof StatsRoute
   '/updates': typeof UpdatesRoute
   '/api/downloadBeatmap': typeof ApiDownloadBeatmapRoute
   '/api/getBeatmap': typeof ApiGetBeatmapRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_shell': typeof ShellRoute
   '/faq': typeof FaqRoute
+  '/stats': typeof StatsRoute
   '/updates': typeof UpdatesRoute
   '/api/downloadBeatmap': typeof ApiDownloadBeatmapRoute
   '/api/getBeatmap': typeof ApiGetBeatmapRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_shell'
     | '/faq'
+    | '/stats'
     | '/updates'
     | '/api/downloadBeatmap'
     | '/api/getBeatmap'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_shell'
     | '/faq'
+    | '/stats'
     | '/updates'
     | '/api/downloadBeatmap'
     | '/api/getBeatmap'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_shell'
     | '/faq'
+    | '/stats'
     | '/updates'
     | '/api/downloadBeatmap'
     | '/api/getBeatmap'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ShellRoute: typeof ShellRoute
   FaqRoute: typeof FaqRoute
+  StatsRoute: typeof StatsRoute
   UpdatesRoute: typeof UpdatesRoute
   ApiDownloadBeatmapRoute: typeof ApiDownloadBeatmapRoute
   ApiGetBeatmapRoute: typeof ApiGetBeatmapRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/updates': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ShellRoute: ShellRoute,
   FaqRoute: FaqRoute,
+  StatsRoute: StatsRoute,
   UpdatesRoute: UpdatesRoute,
   ApiDownloadBeatmapRoute: ApiDownloadBeatmapRoute,
   ApiGetBeatmapRoute: ApiGetBeatmapRoute,
