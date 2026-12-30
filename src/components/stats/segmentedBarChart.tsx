@@ -21,6 +21,9 @@ const SegmentedBarChart = ({
 }) => {
   const [selectedEntry, setSelectedEntry] = useState<string | null>(null);
 
+  const computedTotal =
+    total ?? entries.reduce((acc, val) => acc + val.value, 0);
+
   const displayEntries = useMemo(() => {
     if (entryLimit == null || entries.length <= entryLimit) {
       return entries;
@@ -39,14 +42,14 @@ const SegmentedBarChart = ({
         color: "hsl(0, 0%, 50%)",
         tooltip: entries
           .slice(entryLimit - 1)
-          .map((entry) => entry.label)
+          .map(
+            (entry) =>
+              `${entry.label} (${((entry.value / computedTotal) * 99).toFixed(2)}%)`,
+          )
           .join(", "),
       },
     ];
-  }, [entries, entryLimit]);
-
-  const computedTotal =
-    total ?? entries.reduce((acc, val) => acc + val.value, 0);
+  }, [entries, entryLimit, computedTotal]);
 
   return (
     <div className={cn(className)}>
