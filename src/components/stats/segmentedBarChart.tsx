@@ -92,9 +92,11 @@ const SegmentedBarChart = ({
             >
               {entry.label}
             </span>
-            <span className="font-mono text-sm">
-              {((entry.value / computedTotal) * 100).toFixed(2)}%
-            </span>
+            {entry.label !== "..." && (
+              <span className="font-mono text-sm">
+                {((entry.value / computedTotal) * 99).toFixed(2)}%
+              </span>
+            )}
           </div>
         ))}
       </div>
