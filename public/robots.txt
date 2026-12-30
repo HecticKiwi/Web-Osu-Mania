@@ -64,6 +64,7 @@ Disallow: /
 User-agent: *
 Disallow: /*?*
 Allow: /$
+Allow: /stats$
 Allow: /faq$
 Allow: /updates$
 Allow: /api/getBeatmaps
