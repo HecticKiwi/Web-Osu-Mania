@@ -1,4 +1,5 @@
-import type { KeyModeStats, Stats } from "@/stores/statsStore";
+import type { Settings } from "@/stores/settingsStore";
+import type { KeyModeStats, ModCounts, Stats } from "@/stores/statsStore";
 import { useStatsStore } from "@/stores/statsStore";
 import type { PlayResults } from "@/types";
 import type { Draft } from "immer";
@@ -41,6 +42,9 @@ function getDefaultKeyModeStats(): KeyModeStats {
       noMod: 0,
       easy: 0,
       noFail: 0,
+      halfTime: 0,
+      doubleTime: 0,
+      customRate: 0,
       hardRock: 0,
       suddenDeath: 0,
       perfect: 0,
@@ -51,10 +55,10 @@ function getDefaultKeyModeStats(): KeyModeStats {
       mirror: 0,
       constantSpeed: 0,
       holdOff: 0,
-      playbackRate: 0,
-      hpOverride: 0,
       odOverride: 0,
-      cover: 0,
+      hpOverride: 0,
+      fadeIn: 0,
+      fadeOut: 0,
       percy: 0,
     },
     genreCounts: {
@@ -137,12 +141,42 @@ export function updateStats(
   }
 
   const mods = decodeMods(playResults.replayData.mods);
-  Object.keys(mods).forEach((modName) => {
+  let hasMods = false;
+
+  (Object.keys(mods) as (keyof Settings["mods"])[]).forEach((modName) => {
     const value = mods[modName as keyof typeof mods];
-    if (value) {
-      keyModeStats.modCounts[modName as keyof typeof mods]++;
+    let modCountKey: keyof ModCounts | null = null;
+
+    if (modName === "playbackRate") {
+      if (value === 0.75) {
+        modCountKey = "halfTime";
+      } else if (value === 1.5) {
+        modCountKey = "doubleTime";
+      } else if (value !== 1) {
+        modCountKey = "customRate";
+      }
+    } else if (
+      modName === "cover" &&
+      value &&
+      typeof value === "object" &&
+      "type" in value
+    ) {
+      modCountKey = value.type;
+    } else if (value) {
+      keyModeStats.modCounts[modName as keyof ModCounts]++;
     }
+
+    if (modCountKey === null) {
+      return;
+    }
+
+    keyModeStats.modCounts[modCountKey]++;
+    hasMods = true;
   });
+
+  if (!hasMods) {
+    keyModeStats.modCounts.noMod++;
+  }
 
   const genre = (Object.entries(GENRE_ID_MAP).find(
     ([_, value]) => value === beatmapSet.genre_id,

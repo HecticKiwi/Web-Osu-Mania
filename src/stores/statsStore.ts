@@ -7,7 +7,6 @@ import type { PlayResults } from "@/types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
-import type { Settings } from "./settingsStore";
 
 export interface KeyModeStats {
   playCount: number;
@@ -41,9 +40,27 @@ export interface KeyModeStats {
 }
 
 export type ModCounts = {
-  [key in keyof Settings["mods"]]: number;
-} & {
   noMod: number;
+  easy: number;
+  noFail: number;
+  halfTime: number;
+  doubleTime: number;
+  customRate: number;
+  hardRock: number;
+  suddenDeath: number;
+  perfect: number;
+  perfectSs: number;
+  accuracyChallenge: number;
+  autoplay: number;
+  random: number;
+  mirror: number;
+  constantSpeed: number;
+  holdOff: number;
+  odOverride: number;
+  hpOverride: number;
+  fadeIn: number;
+  fadeOut: number;
+  percy: number;
 };
 
 export type GenreCounts = Record<Genre, number>;

@@ -1,5 +1,7 @@
 import GradeCounts from "@/components/stats/gradeCounts";
 import SegmentedBarChart from "@/components/stats/segmentedBarChart";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/stats")({
 
 function StatsPage() {
   const [selectedKey, setSelectedKey] = useState<number | "all">("all");
+  const [showNoModUsage, setShowNoModUsage] = useState(false);
   const stats = useStatsStore.use.stats();
 
   const totalPlayCount = stats.keyModes.reduce(
@@ -172,25 +175,40 @@ function StatsPage() {
         </div>
 
         <div>
-          <h2 className="text-muted-foreground flex items-center text-lg">
-            <span>Mod Usage</span>
-            <Tooltip delayDuration={150}>
-              <TooltipTrigger>
-                <CircleQuestionMark className="text-muted-foreground/50 ml-1 size-5" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>
-                  Percentages are relative to play count (total may exceed 100%
-                  as mods can stack). Segment sizes are relative to total mod
-                  usage.
-                </p>
-              </TooltipContent>
-            </Tooltip>
+          <h2 className="text-muted-foreground items center flex justify-between">
+            <div className="flex items-center text-lg">
+              <span>Mod Usage</span>
+              <Tooltip delayDuration={150}>
+                <TooltipTrigger>
+                  <CircleQuestionMark className="text-muted-foreground/50 ml-1 size-5" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    Percentages are relative to play count (total may exceed
+                    100% as mods can stack). Segment sizes are relative to total
+                    mod usage.
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Label htmlFor="include-nm">Include NM</Label>
+              <Switch
+                id="include-nm"
+                checked={showNoModUsage}
+                onCheckedChange={setShowNoModUsage}
+              />
+            </div>
           </h2>
           <SegmentedBarChart
             className="mt-2"
             entries={Object.entries(keyModeStats.modCounts)
               .filter(([mod, count]) => {
+                if (mod === "noMod" && !showNoModUsage) {
+                  return false;
+                }
+
                 return count > 0;
               })
               .sort((a, b) => b[1] - a[1])
@@ -203,7 +221,11 @@ function StatsPage() {
                 };
               })}
             entryLimit={6}
-            total={keyModeStats.playCount}
+            total={
+              showNoModUsage
+                ? keyModeStats.playCount
+                : keyModeStats.playCount - keyModeStats.modCounts.noMod
+            }
           />
         </div>
 
